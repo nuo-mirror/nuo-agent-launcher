@@ -34,6 +34,5 @@ desktop.ini
 *.swp
 .trae/
 
-# 环境变量
-.env
-.env.local
+# 备份文件（大体积安装包）
+backup/
