@@ -26,7 +26,9 @@ export default function HomePage() {
   const [diag, setDiag] = useState(null)      // { issues, gpu, totalMemGB, allocMB }
   const [diagLoading, setDiagLoading] = useState(false)
   const [fixing, setFixing] = useState('')    // 正在修复的 fixKey
-  const [aiResult, setAiResult] = useState(null) // { file, analysis }
+  const [fixMsg, setFixMsg] = useState('')
+  const [fixNav, setFixNav] = useState('')
+  const [aiResult, setAiResult] = useState(null) // { file, analysis, mode }
   const [aiLoading, setAiLoading] = useState(false)
 
   const config = useConfigStore((s) => s.config)
@@ -105,12 +107,11 @@ export default function HomePage() {
     error: '错误',
   }[launchState] || '空闲'
 
-  // 运行启动诊断
+  // 运行启动诊断（未选版本时也检查内存/显卡/Java）
   const runDiagnose = async () => {
-    if (!selectedVersion) { setError('请先选择一个版本再诊断'); return }
-    setDiagLoading(true); setDiag(null); setAiResult(null)
+    setDiagLoading(true); setDiag(null); setAiResult(null); setFixMsg(''); setFixNav(''); setError('')
     try {
-      const r = await window.nal.diagnose.run(selectedVersion)
+      const r = await window.nal.diagnose.run(selectedVersion || null)
       setDiag(r)
     } catch (e) { setError('诊断失败: ' + e.message) }
     finally { setDiagLoading(false) }
@@ -118,25 +119,34 @@ export default function HomePage() {
 
   // 一键修复
   const runFix = async (issue) => {
-    setFixing(issue.key)
+    setFixing(issue.key); setFixMsg(''); setFixNav(''); setError('')
     try {
-      if (issue.fix === 'suggest-mod') { nav('/mods'); return }
-      const r = await window.nal.diagnose.fix(selectedVersion, issue.fix, { javaVersion: issue.javaVersion })
-      if (r.message && r.message !== 'SODIUM_IRIS') {
-        // 修复完成后重新诊断
-        const again = await window.nal.diagnose.run(selectedVersion)
-        setDiag(again)
+      if (issue.fix === 'suggest-mod') {
+        setFixMsg('建议搜索 Sodium / Iris 等渲染优化模组，并确认与游戏版本、加载器匹配。')
+        setFixNav('/mods')
+        return
       }
+      if (issue.fix === 'gpu-guide') {
+        setFixMsg('老显卡建议选 1.20.1 / 1.21.4 稳定版，而不是 26.x 快照；同时请更新显卡驱动。')
+        setFixNav('/download')
+        return
+      }
+      const r = await window.nal.diagnose.fix(selectedVersion || null, issue.fix, { javaVersion: issue.javaVersion })
+      if (!r || r.success === false) { setError(r?.message || '修复失败'); return }
+      if (r.message === 'SODIUM_IRIS') { nav('/mods'); return }
+      setFixMsg(r.message || '修复完成')
+      // 修复成功后重新诊断，确认问题已消失
+      const again = await window.nal.diagnose.run(selectedVersion || null)
+      setDiag(again)
     } catch (e) { setError('修复失败: ' + e.message) }
     finally { setFixing('') }
   }
 
-  // AI 崩溃分析
+  // AI 崩溃分析（未选版本时扫描所有可用日志；AI 不可用时自动本地分析）
   const runAiAnalyze = async () => {
-    if (!selectedVersion) { setError('请先选择一个版本'); return }
-    setAiLoading(true); setAiResult(null)
+    setAiLoading(true); setAiResult(null); setError('')
     try {
-      const r = await window.nal.diagnose.analyze(selectedVersion)
+      const r = await window.nal.diagnose.analyze(selectedVersion || null)
       if (r.success) setAiResult(r)
       else setError(r.error || '未找到日志')
     } catch (e) { setError('AI 分析失败: ' + e.message) }
@@ -181,7 +191,7 @@ export default function HomePage() {
             <div className="flex items-center gap-3">
               <span style={{ color: 'var(--error)', display: 'inline-flex' }}><Icon name="alert" size={18} /></span>
               <div>
-                <div style={{ fontWeight: 600, color: 'var(--error)' }}>启动失败</div>
+                <div style={{ fontWeight: 600, color: 'var(--error)' }}>操作失败</div>
                 <div className="text-sm text-secondary">{error}</div>
               </div>
             </div>
@@ -240,10 +250,10 @@ export default function HomePage() {
           <div className="flex items-center justify-between">
             <div className="text-lg" style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="wrench" size={19} /> 启动诊断</div>
             <div className="flex gap-2">
-              <button className="btn btn-ghost btn-sm" onClick={runAiAnalyze} disabled={aiLoading || !selectedVersion}>
+              <button className="btn btn-ghost btn-sm" onClick={runAiAnalyze} disabled={aiLoading} title="分析游戏日志；未选择版本时会自动扫描全部可用日志">
                 {aiLoading ? <><span className="spinner" /> AI 分析中...</> : <><Icon name="bot" size={15} /> AI 崩溃分析</>}
               </button>
-              <button className="btn btn-secondary btn-sm" onClick={runDiagnose} disabled={diagLoading || !selectedVersion}>
+              <button className="btn btn-secondary btn-sm" onClick={runDiagnose} disabled={diagLoading} title="未选择版本时依然检查内存、显卡和 Java">
                 {diagLoading ? <><span className="spinner" /> 检测中...</> : '开始诊断'}
               </button>
             </div>
@@ -282,9 +292,18 @@ export default function HomePage() {
             </div>
           )}
 
+          {fixMsg && (
+            <div className="diag-ok" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <Icon name="check" size={16} /> <span style={{ flex: 1 }}>{fixMsg}</span>
+              {fixNav && <button className="btn btn-ghost btn-sm" onClick={() => nav(fixNav)}>前往</button>}
+            </div>
+          )}
+
           {aiResult && (
             <div className="ai-result">
-              <div style={{ fontWeight: 600, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="bot" size={16} /> AI 分析结果（{aiResult.file}）</div>
+              <div style={{ fontWeight: 600, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <Icon name="bot" size={16} /> {aiResult.mode === 'local' ? '本地分析结果' : 'AI 分析结果'}（{aiResult.file}）
+              </div>
               <div className="text-sm" style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7 }}>{aiResult.analysis}</div>
             </div>
           )}

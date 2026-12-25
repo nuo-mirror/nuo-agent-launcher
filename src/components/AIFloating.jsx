@@ -25,7 +25,14 @@ const AVATAR_SWITCH_MS = 2600
 const SAY_SWITCH_MS = 9000
 
 // 每次启动（打开窗口）只自动切换一次角色形态
-let launchFormCycled = false
+// 使用 sessionStorage 而非模块变量，避免 HMR 时状态丢失
+const LAUNCH_CYCLE_KEY = 'nal.ai.launch.cycled'
+function hasLaunchCycled() {
+  try { return sessionStorage.getItem(LAUNCH_CYCLE_KEY) === '1' } catch { return false }
+}
+function markLaunchCycled() {
+  try { sessionStorage.setItem(LAUNCH_CYCLE_KEY, '1') } catch {}
+}
 
 function loadHistory() {
   try {
@@ -120,9 +127,9 @@ export default function AIFloating() {
 
   // 每次打开应用窗口时自动切到下一位角色的形态（每次启动只执行一次）
   useEffect(() => {
-    if (launchFormCycled) return
+    if (hasLaunchCycled()) return
     if (config?.vocaloidCharacter === undefined) return
-    launchFormCycled = true
+    markLaunchCycled()
     if (!config.vocaloidMode) return
     const i = VOCALOID_CHARACTERS.findIndex((c) => c.id === config.vocaloidCharacter)
     const next = VOCALOID_CHARACTERS[(i + 1) % VOCALOID_CHARACTERS.length]

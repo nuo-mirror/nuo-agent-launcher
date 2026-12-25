@@ -136,42 +136,37 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 // 取消标记：用户点击"停止"时置位，等待中的重试会中断
 let _cancelFlag = false
 
-// 主入口：按候选列表依次尝试；免费通道限流时自动排队等待重试，不向用户报错
+// 主入口：按候选列表依次尝试；限流时先立即换模型，整轮都失败才等待重试一次
 async function chat(messages, opts = {}) {
   _cancelFlag = false
   const candidates = buildCandidates()
   let lastErr = null
-  const backoffs = [12000, 18000, 25000] // 免费通道限流后的三次等待
-  let rateRetries = 0
+  let sawRateLimit = false
 
-  for (let ci = 0; ci < candidates.length; ci++) {
-    const candidate = candidates[ci]
-    try {
-      logger.info('ai', `请求 ${candidate.source}`, { model: candidate.model, msgCount: messages.length })
-      const result = await chatOnce(candidate, messages, opts)
-      logger.info('ai', `对话完成`, { model: candidate.model, totalChars: result.text.length, ms: result.ms })
-      pushStatus('')
-      return { text: result.text, reqId: 'ai-direct', model: candidate.model, source: candidate.source }
-    } catch (err) {
-      lastErr = err
-      const status = err?.status
-      logger.info('ai', `候选失败`, { model: candidate.model, status, message: err?.message })
-
-      // 免费通道限流（按 IP 计，换模型无用）：自动排队等待后重试同一模型
-      if (status === 429 && candidate.free && rateRetries < backoffs.length) {
-        const wait = backoffs[rateRetries]
-        rateRetries++
-        pushStatus(`免费通道较繁忙，正在排队等待（第 ${rateRetries} 次，约 ${Math.round(wait / 1000)} 秒）...`)
-        logger.info('ai', `免费通道限流，${wait / 1000}s 后重试`)
-        // 分段等待以便"停止"能及时中断
-        for (let waited = 0; waited < wait; waited += 1000) {
-          if (_cancelFlag) throw new Error('已取消')
-          await sleep(1000)
-        }
-        ci-- // 重试同一个候选
-        continue
+  for (let pass = 0; pass < 2; pass++) {
+    if (pass === 1) {
+      if (!sawRateLimit || _cancelFlag) break
+      pushStatus('免费通道较繁忙，等待 12 秒后重试...')
+      // 分段等待，便于「停止」按钮及时中断
+      for (let waited = 0; waited < 12; waited++) {
+        if (_cancelFlag) throw new Error('已取消')
+        await sleep(1000)
       }
-      // 其余错误：切换下一个模型
+    }
+    for (const candidate of candidates) {
+      if (_cancelFlag) throw new Error('已取消')
+      try {
+        logger.info('ai', `请求 ${candidate.source}`, { model: candidate.model, msgCount: messages.length, pass })
+        const result = await chatOnce(candidate, messages, { ...opts, timeout: opts.timeout || 45000 })
+        logger.info('ai', `对话完成`, { model: candidate.model, totalChars: result.text.length, ms: result.ms })
+        pushStatus('')
+        return { text: result.text, reqId: 'ai-direct', model: candidate.model, source: candidate.source }
+      } catch (err) {
+        lastErr = err
+        if (err?.status === 429) sawRateLimit = true
+        logger.info('ai', `候选失败`, { model: candidate.model, status: err?.status, message: err?.message })
+        // 限流/超时/空回复都立即尝试下一个模型，避免长时间卡在排队上
+      }
     }
   }
 
@@ -215,6 +210,7 @@ async function speedTest() {
 
 function cancel() {
   _cancelFlag = true
+  // 遍历所有活跃请求并销毁
   for (const [, req] of _activeRequests) {
     try { req.destroy() } catch {}
   }

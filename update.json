@@ -1,18 +1,18 @@
 {
-  "version": "1.4.7",
-  "name": "NUO OS v1.4.7",
-  "notes": "New: Luo Tianyi (洛天依) joins Vocaloid mode — the settings card and background theme use her official full-body design illustration, while the floating ball rotates three chibi faces and pops up her own playful lines; the AI replies in her tone too. Changed: Vocaloid mode now automatically switches to the next character each time you open the app window, so Miku, Teto, Rei and Tianyi take turns.",
-  "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/tag/v1.4.7",
+  "version": "1.4.9",
+  "name": "NUO OS v1.4.9",
+  "notes": "Bug fixes and improvements: fixed AI floating window drag issues, improved character switching stability, optimized startup performance, fixed various edge cases in AI chat and export functions, enhanced updater reliability with better error handling and retry logic.",
+  "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/tag/v1.4.9",
   "assets": [
     {
       "name": "nuo-agent-launcher-portable.exe",
-      "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/download/v1.4.7/nuo-agent-launcher-portable.exe",
-      "size": 66599115
+      "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/download/v1.4.9/nuo-agent-launcher-portable.exe",
+      "size": 66596766
     },
     {
       "name": "nuo-agent-launcher-setup.exe",
-      "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/download/v1.4.7/nuo-agent-launcher-setup.exe",
-      "size": 66828346
+      "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/download/v1.4.9/nuo-agent-launcher-setup.exe",
+      "size": 66825995
     }
   ]
 }

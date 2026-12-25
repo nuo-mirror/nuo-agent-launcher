@@ -117,15 +117,15 @@ export default function AIPage() {
 
   const handleStop = () => {
     activeRef.current = false
-    if (reqIdRef.current) {
-      window.nal.ai.cancel(reqIdRef.current)
-      reqIdRef.current = null
-    }
+    // 无论 reqIdRef 是否存在，都调用取消，确保主进程能中断请求
+    window.nal.ai.cancel('ai-direct')
+    reqIdRef.current = null
     setLoading(false)
     if (streamingText) {
       setMessages((prev) => [...prev, { role: 'assistant', content: streamingText }])
     }
     setStreamingText('')
+    setStatus('')
   }
 
   const handleClear = () => {

@@ -105,8 +105,16 @@ function isLibraryAllowed(lib, currentOs) {
 // 提取 native 库到临时目录
 function extractNatives(versionJson, versionId) {
   const currentOs = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'osx' : 'linux'
-  const nativeDir = path.join(NATIVES_DIR, versionId)
-  if (fs.existsSync(nativeDir)) fs.rmSync(nativeDir, { recursive: true, force: true })
+  let nativeDir = path.join(NATIVES_DIR, versionId)
+  if (fs.existsSync(nativeDir)) {
+    try {
+      fs.rmSync(nativeDir, { recursive: true, force: true })
+    } catch (e) {
+      // 上一次启动的 .dll 仍被占用（EPERM）时，换一个目录，避免整个启动失败
+      logger.warn('launcher', 'native 缓存目录被占用，改用独立目录', { error: e.message })
+      nativeDir = path.join(NATIVES_DIR, `${versionId}-${Date.now()}`)
+    }
+  }
   fs.mkdirSync(nativeDir, { recursive: true })
   let AdmZip
   try { AdmZip = require('adm-zip') } catch { AdmZip = null }
