@@ -7,12 +7,12 @@
     {
       "name": "nuo-agent-launcher-portable.exe",
       "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/download/v1.5.0/nuo-agent-launcher-portable.exe",
-      "size": 66603659
+      "size": 66608482
     },
     {
       "name": "nuo-agent-launcher-setup.exe",
       "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/download/v1.5.0/nuo-agent-launcher-setup.exe",
-      "size": 66832886
+      "size": 66837719
     }
   ]
 }
