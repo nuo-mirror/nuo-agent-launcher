@@ -135,6 +135,7 @@ const services = [
   require('./services/multiplayer.cjs'),
   require('./services/ai.cjs'),
   require('./services/mod.cjs'),
+  require('./services/cloudSync.cjs'),
   require('./services/bedrock.cjs'),
   require('./services/updater.cjs'),
   require('./services/diagnose.cjs'),

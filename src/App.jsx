@@ -6,6 +6,7 @@ import ModsPage from './pages/Mods.jsx'
 import ContentPage from './pages/Content.jsx'
 import MultiplayerPage from './pages/Multiplayer.jsx'
 import AIPage from './pages/AI.jsx'
+import CloudSyncPage from './pages/CloudSync.jsx'
 import LogsPage from './pages/Logs.jsx'
 import SettingsPage from './pages/Settings.jsx'
 import AboutPage from './pages/About.jsx'
@@ -37,6 +38,7 @@ const BASE_NAV_ITEMS = [
   { to: '/seeds', label: '种子查看器', icon: 'map', img: navMapTex },
   { to: '/multiplayer', label: '联机', icon: 'users' },
   { to: '/ai', label: 'AI 助手', icon: 'ai' },
+  { to: '/sync', label: '云同步', icon: 'globe' },
   { to: '/logs', label: '日志/记录', icon: 'logs' },
   { to: '/settings', label: '设置', icon: 'settings' },
   { to: '/about', label: '关于', icon: 'info' },
@@ -357,6 +359,7 @@ export default function App() {
           <Route path="/seeds" element={<Suspense fallback={null}><SeedsPage /></Suspense>} />
           <Route path="/multiplayer" element={<MultiplayerPage />} />
           <Route path="/ai" element={<AIPage />} />
+          <Route path="/sync" element={<CloudSyncPage />} />
           <Route path="/logs" element={<LogsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/about" element={<AboutPage />} />

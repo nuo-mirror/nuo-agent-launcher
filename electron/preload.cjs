@@ -131,6 +131,19 @@ contextBridge.exposeInMainWorld('nal', {
     onError: (cb) => onEvent('ai:error', cb),
     onStatus: (cb) => onEvent('ai:status', cb),
   },
+  // 云同步（NUO 账号）
+  sync: {
+    session: () => invoke('sync:session'),
+    register: (username, password) => invoke('sync:register', username, password),
+    login: (username, password) => invoke('sync:login', username, password),
+    logout: () => invoke('sync:logout'),
+    list: () => invoke('sync:list'),
+    upload: (instanceId, options) => invoke('sync:upload', instanceId, options),
+    pull: (key) => invoke('sync:pull', key),
+    remove: (key) => invoke('sync:delete', key),
+    setServer: (url, allowSelfSigned) => invoke('sync:set-server', url, allowSelfSigned),
+    onProgress: (cb) => onEvent('sync:progress', cb),
+  },
   // 系统工具
   system: {
     openPath: (p) => invoke('sys:open', p),

@@ -1,18 +1,18 @@
 {
-  "version": "1.4.9",
-  "name": "NUO OS v1.4.9",
-  "notes": "Bug fixes and improvements: fixed AI floating window drag issues, improved character switching stability, optimized startup performance, fixed various edge cases in AI chat and export functions, enhanced updater reliability with better error handling and retry logic.",
-  "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/tag/v1.4.9",
+  "version": "1.5.0",
+  "name": "NUO OS v1.5.0",
+  "notes": "New: NUO account + cloud sync. Register or log in with a username and password (HTTPS-only backend), upload an instance manifest (game version, loader, Modrinth mods), then on another PC pull it with one click — the launcher installs the right version, loader and mods automatically. Optional payloads: config files, saves and a .mrpack backup. Incremental updates, conflict prompts and per-instance sync toggles are planned next.",
+  "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/tag/v1.5.0",
   "assets": [
     {
       "name": "nuo-agent-launcher-portable.exe",
-      "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/download/v1.4.9/nuo-agent-launcher-portable.exe",
-      "size": 66600745
+      "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/download/v1.5.0/nuo-agent-launcher-portable.exe",
+      "size": 66603659
     },
     {
       "name": "nuo-agent-launcher-setup.exe",
-      "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/download/v1.4.9/nuo-agent-launcher-setup.exe",
-      "size": 66829972
+      "url": "https://github.com/nuo-mirror/nuo-agent-launcher/releases/download/v1.5.0/nuo-agent-launcher-setup.exe",
+      "size": 66832886
     }
   ]
 }
